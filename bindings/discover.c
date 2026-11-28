@@ -47,6 +47,9 @@ int main ( int argc, char **argv ) {
    ; "TLSv1_1_method"
    ; "TLSv1_2_method"
    ; "TLSv1_3_method"
+   ; "ASN1_STRING_get0_data"
+   ; "ENGINE_load_builtin_engines"
+   ; "ENGINE_register_all_complete"
    ] |> List.iter ~f:(fun sym -> print_endline [%string {|
    if(function_defined(handle, "%{sym}")) { 
      %{witness_defined sym};
@@ -117,6 +120,24 @@ int main ( int argc, char **argv ) {
      printf("#define JSC_TLSv1_3_method\n"); success++;;
    } else { 
      printf("#undef JSC_TLSv1_3_method\n");;
+   } 
+   
+   if(function_defined(handle, "ASN1_STRING_get0_data")) { 
+     printf("#define JSC_ASN1_STRING_get0_data\n"); success++;;
+   } else { 
+     printf("#undef JSC_ASN1_STRING_get0_data\n");;
+   } 
+   
+   if(function_defined(handle, "ENGINE_load_builtin_engines")) { 
+     printf("#define JSC_ENGINE_load_builtin_engines\n"); success++;;
+   } else { 
+     printf("#undef JSC_ENGINE_load_builtin_engines\n");;
+   } 
+   
+   if(function_defined(handle, "ENGINE_register_all_complete")) { 
+     printf("#define JSC_ENGINE_register_all_complete\n"); success++;;
+   } else { 
+     printf("#undef JSC_ENGINE_register_all_complete\n");;
    } 
    
 

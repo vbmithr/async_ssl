@@ -338,13 +338,29 @@ module Bindings (F : Cstubs.FOREIGN) = struct
   ;;
 
   module Engine = struct
+    (* OpenSSL 4 removed ENGINE: without the functions, they do nothing. *)
+    [%%if defined JSC_ENGINE_load_builtin_engines]
+
     let load_builtin_engines =
       foreign "ENGINE_load_builtin_engines" Ctypes.(void @-> returning void)
     ;;
 
+    [%%else]
+
+    let load_builtin_engines () = ()
+
+    [%%endif]
+    [%%if defined JSC_ENGINE_register_all_complete]
+
     let register_all_complete =
       foreign "ENGINE_register_all_complete" Ctypes.(void @-> returning void)
     ;;
+
+    [%%else]
+
+    let register_all_complete () = ()
+
+    [%%endif]
   end
 
   module Ssl_ctx = struct
@@ -452,7 +468,15 @@ module Bindings (F : Cstubs.FOREIGN) = struct
     let length = foreign "ASN1_STRING_length" Ctypes.(t @-> returning int)
 
     (* returns internal pointer, do not free (source: manpage of ASN1_STRING_data(3)) *)
+    [%%if defined JSC_ASN1_STRING_get0_data]
+
+    let data = foreign "ASN1_STRING_get0_data" Ctypes.(t @-> returning string)
+
+    [%%else]
+
     let data = foreign "ASN1_STRING_data" Ctypes.(t @-> returning string)
+
+    [%%endif]
   end
 
   module X509_name_entry = struct
